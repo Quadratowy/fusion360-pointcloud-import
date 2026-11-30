@@ -25,7 +25,7 @@ Add-in do Autodesk Fusion 360, który importuje chmury punktów **.ply** (np. ze
 
 ### Instalacja
 
-1. Pobierz najnowszy plik `PointCloudImport.zip` z zakładki **Releases** i rozpakuj go.
+1. Pobierz najnowszy plik `PointCloudImport.zip` z zakładki **Releases** i rozpakuj go do %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns.  folder musi nazywać się PointCloudImport
 2. W Fusion 360 otwórz **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
 3. Na zakładce *Add-Ins* kliknij **+**, wskaż folder `PointCloudImport`, kliknij **Run** i zaznacz *Run on Startup*.
 4. Narzędzie znajdziesz w **Design → Insert → Importuj chmurę punktów (.ply)**.
@@ -60,7 +60,7 @@ An Autodesk Fusion 360 add-in that imports **.ply** point clouds (e.g. from a Li
 
 ### Installation
 
-1. Download the latest `PointCloudImport.zip` from **Releases** and unzip it.
+1. Download the latest `PointCloudImport.zip` from **Releases** and unzip it to %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns.  folder neads to be named PointCloudImport
 2. In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
 3. On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
 4. The tool is located in **Design → Insert → Import point cloud (.ply)**.
