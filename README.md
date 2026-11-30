@@ -1,45 +1,77 @@
 # PointCloudImport – Fusion 360 add-in
 
-Autor / Author: **Quadrat**
+**[🇵🇱 Polski](#-polski) | [🇬🇧 English](#-english)**
 
-🇵🇱 Add-in do Autodesk Fusion 360, który importuje chmury punktów **.ply** (np. ze skanera LiDAR lub skanera 3D) do inżynierii odwrotnej.
-🇬🇧 An Autodesk Fusion 360 add-in that imports **.ply** point clouds (e.g. from a LiDAR or 3D scanner) for reverse engineering.
+Autor / Author: **Quadrat** · Licencja / License: **GPL-3.0**
 
 ![screenshot](docs/screenshot.png)
 
-## Funkcje / Features
+---
 
-- PLY ASCII oraz binarne (little/big endian) / ASCII and binary PLY (little/big endian)
-- Szybki podgląd nawet milionów punktów, z kolorami z pliku / Fast display of millions of points, with per-point colors
-- Wybór jednostek (mm / cm / m / in) i osi pionowej (Z lub Y) / Unit (mm / cm / m / in) and up-axis (Z or Y) selection
-- Wyśrodkowanie chmury, podłoga na Z=0 / Center the cloud, floor at Z=0
-- Opcjonalne punkty szkicu do przyciągania / Optional sketch points for snapping
-- Import siatki (Mesh Body), jeśli plik zawiera ściany / Mesh Body import when the file contains faces
-- Interfejs po polsku i angielsku (Auto / Polski / English) / Polish and English UI (Auto / Polski / English)
-- Chmury wczytują się ponownie po otwarciu projektu / Clouds reload automatically when the design is reopened
+## 🇵🇱 Polski
 
-## Instalacja / Installation
+Add-in do Autodesk Fusion 360, który importuje chmury punktów **.ply** (np. ze skanera LiDAR lub skanera 3D) do inżynierii odwrotnej.
 
-1. Pobierz najnowszy `PointCloudImport.zip` z zakładki **Releases** i rozpakuj go.
-   Download the latest `PointCloudImport.zip` from **Releases** and unzip it.
+### Funkcje
+
+- Obsługa plików PLY w formacie ASCII oraz binarnym (little/big endian)
+- Szybki podgląd nawet milionów punktów, z kolorami z pliku
+- Wybór jednostek (mm / cm / m / in) i osi pionowej (Z lub Y)
+- Wyśrodkowanie chmury, podłoga na Z=0
+- Opcjonalne punkty szkicu do przyciągania
+- Import siatki (Mesh Body), jeśli plik zawiera ściany
+- Interfejs po polsku i angielsku (Auto / Polski / English)
+- Chmury wczytują się ponownie po otwarciu projektu
+
+### Instalacja
+
+1. Pobierz najnowszy plik `PointCloudImport.zip` z zakładki **Releases** i rozpakuj go.
 2. W Fusion 360 otwórz **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
-   In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
 3. Na zakładce *Add-Ins* kliknij **+**, wskaż folder `PointCloudImport`, kliknij **Run** i zaznacz *Run on Startup*.
-   On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
 4. Narzędzie znajdziesz w **Design → Insert → Importuj chmurę punktów (.ply)**.
-   The tool is in **Design → Insert → Importuj chmurę punktów (.ply)**.
 
-## Wskazówki / Tips
+### Wskazówki
 
-- Chmura punktów jest tylko grafiką podglądową: nie da się jej zaznaczyć. Do przyciągania użyj opcji punktów szkicu (najlepiej 1–5 tys. punktów).
-  The point cloud is display-only and cannot be selected. For snapping, use the sketch-points option (1–5k points works best).
-- Najwygodniejsza jest praca na siatce: **Mesh → Create Mesh Section Sketch**.
-  Working on a mesh is most convenient: **Mesh → Create Mesh Section Sketch**.
+- Chmura punktów jest tylko grafiką podglądową, nie da się jej zaznaczyć. Do przyciągania użyj opcji punktów szkicu (najlepiej 1–5 tys. punktów).
+- Najwygodniej pracuje się na siatce, np. przez **Mesh → Create Mesh Section Sketch**.
 - Nie przenoś pliku `.ply` po imporcie, bo add-in wczytuje go z tej samej ścieżki przy otwieraniu projektu.
-  Don't move the `.ply` file after importing: the add-in reloads it from the same path when the design opens.
+- Język zmienisz na dole okna importu (**Język / Language**). Okno przełączy się przy następnym otwarciu.
 
-## Licencja / License
+### Licencja
 
-Projekt jest udostępniony na licencji **GNU GPL v3.0**: możesz go używać za darmo, zmieniać i rozpowszechniać, ale zmienione wersje też muszą być udostępnione na GPL-3.0 z kodem źródłowym. Szczegóły w pliku [LICENSE](LICENSE).
+Projekt jest udostępniony na licencji **GNU GPL v3.0**. Możesz go używać za darmo, zmieniać i rozpowszechniać, ale zmienione wersje też muszą być udostępnione na licencji GPL-3.0 razem z kodem źródłowym. Szczegóły znajdziesz w pliku [LICENSE](LICENSE).
 
-This project is licensed under the **GNU GPL v3.0**: you may use, modify and share it freely, but modified versions must also be released under GPL-3.0 with source code. See [LICENSE](LICENSE).
+---
+
+## 🇬🇧 English
+
+An Autodesk Fusion 360 add-in that imports **.ply** point clouds (e.g. from a LiDAR or 3D scanner) for reverse engineering.
+
+### Features
+
+- Supports ASCII and binary PLY files (little/big endian)
+- Fast display of even millions of points, with per-point colors from the file
+- Unit selection (mm / cm / m / in) and up axis (Z or Y)
+- Center the cloud, with the floor at Z=0
+- Optional sketch points for snapping
+- Mesh Body import when the file contains faces
+- Polish and English user interface (Auto / Polski / English)
+- Point clouds reload automatically when the design is reopened
+
+### Installation
+
+1. Download the latest `PointCloudImport.zip` from **Releases** and unzip it.
+2. In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
+3. On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
+4. The tool is located in **Design → Insert → Import point cloud (.ply)**.
+
+### Tips
+
+- The point cloud is display-only and cannot be selected. For snapping, use the sketch points option (1–5k points works best).
+- Working on a mesh is the most convenient, e.g. with **Mesh → Create Mesh Section Sketch**.
+- Don't move the `.ply` file after importing, because the add-in reloads it from the same path when the design is opened.
+- Change the language at the bottom of the import dialog (**Język / Language**). The dialog switches the next time it is opened.
+
+### License
+
+This project is licensed under the **GNU GPL v3.0**. You may use, modify and share it for free, but modified versions must also be released under GPL-3.0 together with their source code. See the [LICENSE](LICENSE) file for details.
