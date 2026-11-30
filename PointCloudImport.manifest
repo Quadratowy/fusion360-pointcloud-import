@@ -1,0 +1,13 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "addin",
+    "id": "8f3c2a1e-5b7d-4e2a-9c61-2f4b7d9e1a33",
+    "author": "Quadrat",
+    "description": {
+        "": "Import chmur punktow .ply (np. ze skanera LiDAR) do Fusion 360 - do inzynierii odwrotnej."
+    },
+    "version": "1.0.0",
+    "runOnStartup": true,
+    "supportedOS": "windows|mac",
+    "editEnabled": true
+}
