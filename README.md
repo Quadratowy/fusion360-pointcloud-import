@@ -28,9 +28,10 @@ Add-in do Autodesk Fusion 360, który importuje chmury punktów **.ply** (np. ze
 
 1. Wejdź w zakładkę **Releases**, w sekcji **Assets** pobierz plik **`PointCloudImport.zip`** i rozpakuj go.
    ⚠️ Nie pobieraj „Source code (zip)” ani zielonego przycisku **Code → Download ZIP**, bo GitHub zmienia wtedy nazwę folderu i Fusion nie wczyta dodatku. Jeśli już tak pobrałeś, zmień nazwę rozpakowanego folderu na dokładnie `PointCloudImport`.
-2. W Fusion 360 otwórz **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
-3. Na zakładce *Add-Ins* kliknij **+**, wskaż folder `PointCloudImport`, kliknij **Run** i zaznacz *Run on Startup*.
-4. Narzędzie znajdziesz w **Design → Insert → Importuj chmurę punktów (.ply)**.
+   folder trzeba umieścić w %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns
+3. W Fusion 360 otwórz **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
+4. Na zakładce *Add-Ins* kliknij **+**, wskaż folder `PointCloudImport`, kliknij **Run** i zaznacz *Run on Startup*.
+5. Narzędzie znajdziesz w **Design → Insert → Importuj chmurę punktów (.ply)**.
 
 ### Wskazówki
 
@@ -65,9 +66,10 @@ An Autodesk Fusion 360 add-in that imports **.ply** point clouds (e.g. from a Li
 
 1. Go to **Releases**, download **`PointCloudImport.zip`** from the **Assets** section and unzip it.
    ⚠️ Don't use “Source code (zip)” or the green **Code → Download ZIP** button: GitHub renames the folder and Fusion won't load the add-in. If you already did, rename the unzipped folder to exactly `PointCloudImport`.
-2. In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
-3. On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
-4. The tool is located in **Design → Insert → Import point cloud (.ply)**.
+   folder neads to be pu in %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns
+3. In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
+4. On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
+5. The tool is located in **Design → Insert → Import point cloud (.ply)**.
 
 ### Tips
 
