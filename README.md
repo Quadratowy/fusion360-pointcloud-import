@@ -21,11 +21,13 @@ Add-in do Autodesk Fusion 360, który importuje chmury punktów **.ply** (np. ze
 - Opcjonalne punkty szkicu do przyciągania
 - Import siatki (Mesh Body), jeśli plik zawiera ściany
 - Interfejs po polsku i angielsku (Auto / Polski / English)
+- Każda chmura jest osobnym komponentem w drzewie: ukrywasz ją żarówką, usuwasz klawiszem Delete (w dokumentach Part Design zamiast komponentu jest szkic o nazwie chmury)
 - Chmury wczytują się ponownie po otwarciu projektu
 
 ### Instalacja
 
-1. Pobierz najnowszy plik `PointCloudImport.zip` z zakładki **Releases** i rozpakuj go do %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns.  folder musi nazywać się PointCloudImport
+1. Wejdź w zakładkę **Releases**, w sekcji **Assets** pobierz plik **`PointCloudImport.zip`** i rozpakuj go.
+   ⚠️ Nie pobieraj „Source code (zip)” ani zielonego przycisku **Code → Download ZIP**, bo GitHub zmienia wtedy nazwę folderu i Fusion nie wczyta dodatku. Jeśli już tak pobrałeś, zmień nazwę rozpakowanego folderu na dokładnie `PointCloudImport`.
 2. W Fusion 360 otwórz **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
 3. Na zakładce *Add-Ins* kliknij **+**, wskaż folder `PointCloudImport`, kliknij **Run** i zaznacz *Run on Startup*.
 4. Narzędzie znajdziesz w **Design → Insert → Importuj chmurę punktów (.ply)**.
@@ -56,11 +58,13 @@ An Autodesk Fusion 360 add-in that imports **.ply** point clouds (e.g. from a Li
 - Optional sketch points for snapping
 - Mesh Body import when the file contains faces
 - Polish and English user interface (Auto / Polski / English)
+- Each cloud is a separate component in the browser: hide it with the eye icon, delete it with Delete (in Part Design documents a sketch named after the cloud is used instead of a component)
 - Point clouds reload automatically when the design is reopened
 
 ### Installation
 
-1. Download the latest `PointCloudImport.zip` from **Releases** and unzip it to %appdata%\Autodesk\Autodesk Fusion 360\API\AddIns.  folder neads to be named PointCloudImport
+1. Go to **Releases**, download **`PointCloudImport.zip`** from the **Assets** section and unzip it.
+   ⚠️ Don't use “Source code (zip)” or the green **Code → Download ZIP** button: GitHub renames the folder and Fusion won't load the add-in. If you already did, rename the unzipped folder to exactly `PointCloudImport`.
 2. In Fusion 360 open **Utilities → Add-Ins → Scripts and Add-Ins** (Shift+S).
 3. On the *Add-Ins* tab click **+**, select the `PointCloudImport` folder, click **Run** and tick *Run on Startup*.
 4. The tool is located in **Design → Insert → Import point cloud (.ply)**.

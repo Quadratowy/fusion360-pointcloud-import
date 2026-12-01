@@ -27,6 +27,7 @@ import math
 import os
 import struct
 import tempfile
+import time
 
 ADDIN_NAME = 'PointCloudImport'
 ATTR_GROUP = 'PointCloudImport'
@@ -34,6 +35,8 @@ GFX_PREFIX = 'pcimport_'
 
 CMD_IMPORT_ID = 'pcimport_cmd_import'
 CMD_CLEAR_ID = 'pcimport_cmd_clear'
+CMD_TOGGLE_ID = 'pcimport_cmd_toggle'
+CMD_IDS = (CMD_IMPORT_ID, CMD_TOGGLE_ID, CMD_CLEAR_ID)
 PANEL_IDS = ['InsertPanel', 'SolidScriptsAddinsPanel']
 WORKSPACE_ID = 'FusionSolidEnvironment'
 
@@ -58,6 +61,8 @@ TEXTS = {
         'cmd_import': 'Importuj chmurę punktów (.ply)',
         'cmd_import_tip': 'Import chmury punktów PLY ze skanera do inżynierii odwrotnej.',
         'cmd_clear': 'Usuń chmury punktów',
+        'cmd_toggle': 'Pokaż / ukryj chmury punktów',
+        'cmd_toggle_tip': 'Przełącza widoczność wszystkich chmur punktów.',
         'cmd_clear_tip': 'Usuwa wyświetlane chmury punktów z projektu.',
         'ok': 'Importuj',
         'browse': 'Wybierz plik .ply...',
@@ -98,6 +103,8 @@ TEXTS = {
         'cmd_import': 'Import point cloud (.ply)',
         'cmd_import_tip': 'Import a PLY point cloud from a scanner for reverse engineering.',
         'cmd_clear': 'Remove point clouds',
+        'cmd_toggle': 'Show / hide point clouds',
+        'cmd_toggle_tip': 'Toggles visibility of all point clouds.',
         'cmd_clear_tip': 'Removes displayed point clouds from the design.',
         'ok': 'Import',
         'browse': 'Select .ply file...',
@@ -179,6 +186,7 @@ def T(key, **kw):
 def update_button_names():
     """Probuje odswiezyc nazwy przyciskow bez restartu add-inu."""
     for cid, n, tip in ((CMD_IMPORT_ID, 'cmd_import', 'cmd_import_tip'),
+                        (CMD_TOGGLE_ID, 'cmd_toggle', 'cmd_toggle_tip'),
                         (CMD_CLEAR_ID, 'cmd_clear', 'cmd_clear_tip')):
         try:
             d = _ui.commandDefinitions.itemById(cid)
@@ -426,10 +434,11 @@ def create_cloud_graphics(comp, pts, cols, settings, gid):
     return len(flat) // 3
 
 
-def create_sketch_points(comp, pts, max_count, name):
+def create_sketch_points(comp, pts, max_count, name, sketch=None):
     idx = list(subsample_indices(len(pts), max_count))
-    sketch = comp.sketches.add(comp.xYConstructionPlane)
-    sketch.name = name
+    if sketch is None:
+        sketch = comp.sketches.add(comp.xYConstructionPlane)
+        sketch.name = name
     sketch.isComputeDeferred = True
     prog = _ui.createProgressDialog()
     prog.isCancelButtonShown = True
@@ -476,26 +485,87 @@ def create_mesh_body(comp, design, pts, faces, name):
     return bodies.count
 
 
+def _all_cloud_attrs(design):
+    """(komponent, atrybut) dla wszystkich chmur: na komponentach i na szkicach-uchwytach."""
+    out = []
+    for comp in design.allComponents:
+        for a in comp.attributes.itemsByGroup(ATTR_GROUP):
+            out.append((comp, a))
+        for i in range(comp.sketches.count):
+            sk = comp.sketches.item(i)
+            for a in sk.attributes.itemsByGroup(ATTR_GROUP):
+                out.append((comp, a))
+    return out
+
+
+def _attr_path(a):
+    try:
+        return json.loads(a.value).get('path', a.name)
+    except Exception:
+        return a.name
+
+
+def _load_one(comp, a):
+    try:
+        st = json.loads(a.value)
+        if not os.path.isfile(st['path']):
+            return False
+        ply = read_ply(st['path'])
+        pts = transform_points(ply['points'], st)
+        create_cloud_graphics(comp, pts, ply['colors'], st, GFX_PREFIX + a.name)
+        return True
+    except Exception:
+        return False
+
+
+def _find_group(comp, gid):
+    cg = comp.customGraphicsGroups
+    for i in range(cg.count):
+        if cg.item(i).id == gid:
+            return cg.item(i)
+    return None
+
+
+def sync_sketch_handles(design):
+    """Part Design: widocznosc / usuniecie szkicu-uchwytu steruje chmura."""
+    changed = False
+    for comp in design.allComponents:
+        handles = {}
+        for i in range(comp.sketches.count):
+            sk = comp.sketches.item(i)
+            for a in sk.attributes.itemsByGroup(ATTR_GROUP):
+                handles[GFX_PREFIX + a.name] = (sk, a)
+        cg = comp.customGraphicsGroups
+        for i in range(cg.count - 1, -1, -1):
+            g = cg.item(i)
+            if g.id.startswith(GFX_PREFIX + 'sk_') and g.id not in handles:
+                g.deleteMe()            # szkic usuniety -> usun chmure
+                changed = True
+        for gid, (sk, a) in handles.items():
+            g = _find_group(comp, gid)
+            visible = sk.isLightBulbOn
+            if g is None and visible:   # np. cofniete usuniecie / wlaczona zarowka
+                _load_one(comp, a)
+                changed = True
+            elif g is not None and g.isVisible != visible:
+                g.isVisible = visible
+                changed = True
+    if changed:
+        _app.activeViewport.refresh()
+
+
 def load_saved_clouds(design):
-    """Odtwarza grafike chmur zapamietanych w atrybutach projektu."""
-    comp = design.rootComponent
-    attrs = comp.attributes.itemsByGroup(ATTR_GROUP)
+    """Odtwarza grafike chmur zapamietanych w atrybutach komponentow i szkicow."""
     missing = []
-    for a in attrs:
-        try:
-            st = json.loads(a.value)
-            if not os.path.isfile(st['path']):
-                missing.append(st['path'])
-                continue
-            ply = read_ply(st['path'])
-            pts = transform_points(ply['points'], st)
-            create_cloud_graphics(comp, pts, ply['colors'], st, GFX_PREFIX + a.name)
-        except Exception:
-            missing.append(a.name)
+    found = False
+    for comp, a in _all_cloud_attrs(design):
+        found = True
+        if not a.name.startswith('sk_') or adsk.fusion.Sketch.cast(a.parent).isLightBulbOn:
+            if not _load_one(comp, a):
+                missing.append(_attr_path(a))
     if missing and _ui:
-        _ui.messageBox(T('missing') + '\n' + '\n'.join(missing),
-                       ADDIN_NAME)
-    if attrs:
+        _ui.messageBox(T('missing') + '\n' + '\n'.join(missing), ADDIN_NAME)
+    if found:
         _app.activeViewport.refresh()
 
 
@@ -603,7 +673,6 @@ class ImportExecuteHandler(adsk.core.CommandEventHandler):
             if not design:
                 _ui.messageBox(T('need_design'))
                 return
-            comp = design.rootComponent
             path = inp.itemById('path').value
             st = {
                 'path': path,
@@ -620,18 +689,29 @@ class ImportExecuteHandler(adsk.core.CommandEventHandler):
             pts = transform_points(ply['points'], st)
             base = os.path.splitext(os.path.basename(path))[0]
 
-            # unikalna nazwa atrybutu
-            n = 1
-            while comp.attributes.itemByName(ATTR_GROUP, 'cloud_%d' % n):
-                n += 1
-            key = 'cloud_%d' % n
-            shown = create_cloud_graphics(comp, pts, ply['colors'], st, GFX_PREFIX + key)
-            comp.attributes.add(ATTR_GROUP, key, json.dumps(st))
+            cloud_name = T('sketch_name', name=base)
+            handle_sketch = None
+            # kazda chmura = osobny komponent w drzewie (mozna ukryc zarowka / usunac)
+            try:
+                occ = design.rootComponent.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+                comp = occ.component
+                comp.name = cloud_name
+                key = 'cloud_1'
+                shown = create_cloud_graphics(comp, pts, ply['colors'], st, GFX_PREFIX + key)
+                comp.attributes.add(ATTR_GROUP, key, json.dumps(st))
+            except RuntimeError:
+                # Part Design: tylko jeden komponent -> chmura dostaje w drzewie wlasny szkic
+                comp = design.rootComponent
+                handle_sketch = comp.sketches.add(comp.xYConstructionPlane)
+                handle_sketch.name = cloud_name
+                key = 'sk_' + str(int(time.time() * 1000))
+                shown = create_cloud_graphics(comp, pts, ply['colors'], st, GFX_PREFIX + key)
+                handle_sketch.attributes.add(ATTR_GROUP, key, json.dumps(st))
 
             msg = [T('res_cloud', name=base, n=len(pts), shown=shown)]
             if inp.itemById('sketchPts').value:
                 made = create_sketch_points(comp, pts, inp.itemById('sketchMax').value,
-                                            T('sketch_name', name=base))
+                                            cloud_name, handle_sketch)
                 msg.append(T('res_sketch', n=made))
             if inp.itemById('mesh').value and inp.itemById('mesh').isEnabled and ply['faces']:
                 create_mesh_body(comp, design, pts, ply['faces'], base)
@@ -660,21 +740,66 @@ class ClearExecuteHandler(adsk.core.CommandEventHandler):
             design = adsk.fusion.Design.cast(_app.activeProduct)
             if not design:
                 return
-            comp = design.rootComponent
-            groups = comp.customGraphicsGroups
             removed = 0
-            for i in range(groups.count - 1, -1, -1):
-                g = groups.item(i)
-                if g.id.startswith(GFX_PREFIX):
-                    g.deleteMe()
-                    removed += 1
-            attrs = comp.attributes.itemsByGroup(ATTR_GROUP)
-            for a in attrs:
+            for comp in design.allComponents:
+                groups = comp.customGraphicsGroups
+                for i in range(groups.count - 1, -1, -1):
+                    g = groups.item(i)
+                    if g.id.startswith(GFX_PREFIX):
+                        g.deleteMe()
+                        removed += 1
+            for comp, a in _all_cloud_attrs(design):
                 a.deleteMe()
             _app.activeViewport.refresh()
             _ui.messageBox(T('cleared', n=removed), ADDIN_NAME)
         except Exception:
             _ui.messageBox(T('error') + '\n' + traceback.format_exc())
+
+
+# ---------------------------------------------------------------------------
+#  Komenda: Pokaz / ukryj chmury punktow
+# ---------------------------------------------------------------------------
+class ToggleCreatedHandler(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        h = ToggleExecuteHandler()
+        args.command.execute.add(h)
+        _handlers.append(h)
+
+
+class ToggleExecuteHandler(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        try:
+            design = adsk.fusion.Design.cast(_app.activeProduct)
+            if not design:
+                return
+            groups = []
+            for comp in design.allComponents:
+                cg = comp.customGraphicsGroups
+                for i in range(cg.count):
+                    g = cg.item(i)
+                    if g.id.startswith(GFX_PREFIX):
+                        groups.append(g)
+            if groups:
+                show = not any(g.isVisible for g in groups)
+                for g in groups:
+                    g.isVisible = show
+                for comp, a in _all_cloud_attrs(design):
+                    if a.name.startswith('sk_'):
+                        adsk.fusion.Sketch.cast(a.parent).isLightBulbOn = show
+                sync_sketch_handles(design)
+            _app.activeViewport.refresh()
+        except Exception:
+            _ui.messageBox(T('error') + '\n' + traceback.format_exc())
+
+
+class CommandTerminatedHandler(adsk.core.ApplicationCommandEventHandler):
+    def notify(self, args):
+        try:
+            design = adsk.fusion.Design.cast(_app.activeProduct)
+            if design:
+                sync_sketch_handles(design)
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------------------
@@ -707,7 +832,7 @@ def run(context):
         _ui = _app.userInterface
         defs = _ui.commandDefinitions
 
-        for cid in (CMD_IMPORT_ID, CMD_CLEAR_ID):
+        for cid in CMD_IDS:
             old = defs.itemById(cid)
             if old:
                 old.deleteMe()
@@ -719,6 +844,9 @@ def run(context):
                                        T('cmd_clear_tip'), _icons())
         h1 = ImportCreatedHandler(); imp.commandCreated.add(h1); _handlers.append(h1)
         h2 = ClearCreatedHandler(); clr.commandCreated.add(h2); _handlers.append(h2)
+        tgl = defs.addButtonDefinition(CMD_TOGGLE_ID, T('cmd_toggle'),
+                                       T('cmd_toggle_tip'), _icons())
+        h4 = ToggleCreatedHandler(); tgl.commandCreated.add(h4); _handlers.append(h4)
 
         ws = _ui.workspaces.itemById(WORKSPACE_ID)
         for pid in PANEL_IDS:
@@ -728,11 +856,14 @@ def run(context):
                     ctrl = panel.controls.addCommand(imp)
                     ctrl.isPromotedByDefault = True
                     ctrl.isPromoted = True
+                if not panel.controls.itemById(CMD_TOGGLE_ID):
+                    panel.controls.addCommand(tgl)
                 if not panel.controls.itemById(CMD_CLEAR_ID):
                     panel.controls.addCommand(clr)
                 break
 
         h3 = DocOpenedHandler(); _app.documentOpened.add(h3); _handlers.append(h3)
+        h5 = CommandTerminatedHandler(); _ui.commandTerminated.add(h5); _handlers.append(h5)
 
         # jesli add-in startuje przy juz otwartym projekcie
         design = adsk.fusion.Design.cast(_app.activeProduct)
@@ -750,11 +881,11 @@ def stop(context):
             for pid in PANEL_IDS:
                 panel = ws.toolbarPanels.itemById(pid)
                 if panel:
-                    for cid in (CMD_IMPORT_ID, CMD_CLEAR_ID):
+                    for cid in CMD_IDS:
                         c = panel.controls.itemById(cid)
                         if c:
                             c.deleteMe()
-        for cid in (CMD_IMPORT_ID, CMD_CLEAR_ID):
+        for cid in CMD_IDS:
             d = _ui.commandDefinitions.itemById(cid)
             if d:
                 d.deleteMe()
